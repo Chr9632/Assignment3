@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
+// Extending IdentityDbContext object to MovieContext -> Domain profiles are linked to Identity
 public class MovieContext : IdentityDbContext<Identity_user>
 {
     public MovieContext(DbContextOptions<MovieContext> options) : base(options)
@@ -50,6 +51,7 @@ public class MovieContext : IdentityDbContext<Identity_user>
         */
         modelBuilder.Entity<Actor>(entity =>
         {
+            // Link to IdentityUser through foreign key
             entity.HasOne(a => a.Identity_user).WithOne(i => i.Actor).HasForeignKey<Actor>(a => a.Identity_user_id).OnDelete(DeleteBehavior.Restrict);
             entity.HasKey(a => a.Actor_id);
             entity.Property(a => a.Name);
@@ -211,6 +213,7 @@ public class MovieContext : IdentityDbContext<Identity_user>
 
         modelBuilder.Entity<Director>(entity =>
         {
+            // Link to IdentityUser through foreign key
             entity.HasOne(d => d.Identity_user).WithOne(i => i.Director).HasForeignKey<Director>(d => d.Identity_user_id).OnDelete(DeleteBehavior.Restrict);
             entity.HasMany(m => m.Movie).WithOne(d => d.Director);
             entity.HasKey(a => a.Director_id);
@@ -1329,6 +1332,7 @@ public class MovieContext : IdentityDbContext<Identity_user>
 
         modelBuilder.Entity<Reviewer>(entity =>
         {
+            // Link to IdentityUser through foreign key
             entity.HasOne(r => r.Identity_user).WithOne(i => i.Reviewer).HasForeignKey<Reviewer>(r => r.Identity_user_id).OnDelete(DeleteBehavior.Cascade);
             entity.HasMany(r => r.Review).WithOne(re => re.Reviewer);
             entity.HasOne(r => r.Media_outlet)

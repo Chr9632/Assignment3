@@ -48,6 +48,26 @@ public class TicketSales : ITicketSales
     }
     public async Task<TicketSaleResponseDto> AddTicketAsync(CreateTicketSaleDto dto, CancellationToken cancellationToken)
     {
+        // Find forestillingen og dens biografsal
+        var screening = await _context.Set<Screening>()
+            .Include(s => s.Screen)
+            .FirstOrDefaultAsync(s => s.Screening_id == dto.Screening_id);
+
+        if (screening == null)
+            throw new Exception("Screening does not exist.");
+
+        // Find antal billetter, der allerede er solgt
+        int ticketsSold = await _context.Set<Ticket_sale>()
+            .Where(t => t.Screening_id == dto.Screening_id)
+            .SumAsync(t => t.Quantity);
+
+        // Find biografsalens kapacitet
+        int capacity = screening.Screen.Seating_capacity;
+
+        // Kontrollér om der er plads til de nye billetter
+        if ((long)ticketsSold + dto.Quantity > capacity)
+            throw new Exception("Not enough available seats for this screening.");
+            
         var tickets = new Ticket_sale
         {
             Quantity = dto.Quantity,

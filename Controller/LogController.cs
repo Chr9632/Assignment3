@@ -1,6 +1,7 @@
 ﻿using assignment_3_movievault.DTO;
 using assignment_3_movievault.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace assignment_3_movievault.Controller
 {
@@ -15,6 +16,7 @@ namespace assignment_3_movievault.Controller
             _logService = logService;
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpGet]
         public async Task<ActionResult<List<RequestLogDto>>> GetLogs(
             [FromQuery] string? username,

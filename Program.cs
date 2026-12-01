@@ -121,6 +121,7 @@ app.UseSerilogRequestLogging(options =>
             httpContext.Response.StatusCode);
     };
 });
+
 using var scope = app.Services.CreateScope();
 
 var context = scope.ServiceProvider.GetRequiredService<MovieContext>();
@@ -149,7 +150,6 @@ app.UseAuthorization();
 
 await SeedUsers.SeedUser(userManager, roleManager, context, builder.Configuration);
 
-// Move Serilog here. 
 
 app.MapControllers();
 

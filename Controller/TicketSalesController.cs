@@ -98,44 +98,29 @@ public class TicketSalesController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> AddTicket(CreateTicketSaleDto dto, CancellationToken cancellationToken)
     {
-        
-        // Kontrollér antal billetter
+        var tickets = new TicketSaleResponseDto{};
+        try
+        {
+            // Kontrollér antal billetter
         if (dto.Quantity <= 0)
             return BadRequest("Quantity must be greater than 0.");
 
         // Kontrollér salgsdato
         if (dto.Sale_date_time == default ||
-            dto.Sale_date_time >= DateTime.Now)
-            return BadRequest("Sale date must be in the past.");
+            dto.Sale_date_time <= DateTime.Now)
+            return BadRequest("Sale date must be in the future.");
 
 
-        // Samme sag som MovieController.cs
-        /*
-        // Find forestillingen og dens biografsal
-        var screening = await db.Set<Screening>()
-            .Include(s => s.Screen)
-            .FirstOrDefaultAsync(s => s.Screening_id == dto.Screening_id);
+            tickets = await _ticketsales.AddTicketAsync(dto, cancellationToken);
 
-        if (screening == null)
-            return BadRequest("Screening does not exist.");
 
-        // Find antal billetter, der allerede er solgt
-        int ticketsSold = await db.Set<Ticket_sale>()
-            .Where(t => t.Screening_id == dto.Screening_id)
-            .SumAsync(t => t.Quantity);
-
-        // Find biografsalens kapacitet
-        int capacity = screening.Screen.Seating_capacity;
-
-        // Kontrollér om der er plads til de nye billetter
-        if ((long)ticketsSold + dto.Quantity > capacity)
-            return Conflict(
-                "Not enough available seats for this screening.");
-        */
-
-        var tickets = await _ticketsales.AddTicketAsync(dto, cancellationToken);
+        }catch(Exception e)
+        {
+            return BadRequest(e.Message);
+        }
 
         return CreatedAtAction(nameof(GetTicket), new {id = tickets.Sale_id}, tickets); 
+        
     }
     
     [Authorize(Roles = "Admin")]
